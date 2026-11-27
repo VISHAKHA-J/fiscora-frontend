@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import AccountDialog from '../components/AccountDialog.jsx';
+import TopUpDialog from '../components/TopUpDialog.jsx';
 import {
   createAccount,
   deleteAccount,
@@ -21,6 +22,7 @@ export default function Accounts() {
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [loadError, setLoadError] = useState('');
   const [dialog, setDialog] = useState(null); // null | { account? }
+  const [topUp, setTopUp] = useState(null); // null | { accountId }
   const [confirmingId, setConfirmingId] = useState(null);
   const [rowError, setRowError] = useState('');
 
@@ -35,11 +37,21 @@ export default function Accounts() {
     }
   }, []);
 
+  // Reloads the list after a top-up without flashing the "Loading…" message.
+  const refreshAccounts = useCallback(async () => {
+    try {
+      setAccounts(await getAccounts());
+    } catch {
+      /* keep what is on screen */
+    }
+  }, []);
+
   useEffect(() => {
     load();
   }, [load]);
 
   const closeDialog = useCallback(() => setDialog(null), []);
+  const closeTopUp = useCallback(() => setTopUp(null), []);
 
   const handleSave = async (payload) => {
     if (dialog.account) {
@@ -180,6 +192,14 @@ export default function Accounts() {
                       <>
                         <button
                           type="button"
+                          aria-label={`Top up ${account.name}`}
+                          onClick={() => setTopUp({ accountId: account.id })}
+                          className={textAction}
+                        >
+                          Top up
+                        </button>
+                        <button
+                          type="button"
                           aria-label={`Edit ${account.name}`}
                           onClick={() => setDialog({ account })}
                           className={textAction}
@@ -209,6 +229,15 @@ export default function Accounts() {
 
       {dialog && (
         <AccountDialog account={dialog.account} onSave={handleSave} onClose={closeDialog} />
+      )}
+
+      {topUp && (
+        <TopUpDialog
+          accounts={accounts}
+          initialAccountId={topUp.accountId}
+          onPaid={refreshAccounts}
+          onClose={closeTopUp}
+        />
       )}
     </>
   );

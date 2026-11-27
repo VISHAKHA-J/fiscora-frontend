@@ -44,6 +44,9 @@ export default function AppLayout() {
           <NavLink to="/budgets" className={navClass}>
             Budgets
           </NavLink>
+          <NavLink to="/payments" className={navClass}>
+            Payments
+          </NavLink>
           <NavLink to="/dashboard" className={navClass}>
             Dashboard
           </NavLink>
